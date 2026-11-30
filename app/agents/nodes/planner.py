@@ -1,6 +1,7 @@
 
 
 import logfire
+import json
 from app.agents.state import AgentState
 from app.config import settings
 from langchain_groq import ChatGroq
@@ -41,11 +42,14 @@ def planner_node(state: AgentState):
 
     Output ONLY 'CONVERSATIONAL' or the search query.
     """
-
+    
     
     with logfire.span("🧠 Planner Decision"):
         decision = llm.invoke(prompt).content.strip()
-        logfire.info(f"Intent identified: {decision}")
+       
+    
+        
+    
 
     if decision== "CONVERSATIONAL":
         return {

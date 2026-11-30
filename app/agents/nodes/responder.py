@@ -62,7 +62,7 @@ def generate_node(state: AgentState):
 
     with logfire.span("✍️ LLM Synthesis"):
         try:
-          content= llm.invoke(prompt).content
+          content= llm.invoke(prompt).content 
           logfire.info("✅ Response synthesised via LLM.")
 
           
@@ -76,4 +76,4 @@ def generate_node(state: AgentState):
 
         except Exception as e:
             logfire.error(f"LLM Generation failed: {e}")
-            raise e
+            raise
