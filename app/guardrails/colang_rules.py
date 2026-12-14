@@ -54,6 +54,10 @@ define user express greeting
   "good afternoon"
   "what's up"
   "howdy"
+  "who are you"
+  "introduce yourself"
+  "what is your work"
+  "tel me about yourself"
 
 define bot express greeting
   "Hello! I'm your Enterprise IT Assistant. I specialise in Kubernetes, Intel hardware, and enterprise networking. What can I help you with today?"
@@ -103,6 +107,14 @@ models:
     engine: openai
     model: gpt-3.5-turbo
 
+rails:
+  dialog:
+    user_messages:
+      embeddings_only: True
+      embeddings_only_similarity_threshold: 0.75
+      embeddings_only_fallback_intent: ask unknown
+
+
 instructions:
   - type: general
     content: |
@@ -123,3 +135,18 @@ RAIL_INDICATORS = [
     "Goodbye! Feel free to return whenever you have more enterprise IT questions",
     "I'm an Enterprise AI Assistant with deep expertise in",
 ]
+
+# PASS_THROUGH_SENTINEL = "__GUARDRAILS_PASS_THROUGH__"
+
+# # add inside COLANG_CONTENT (append at the end of the string):
+# """
+# define user ask unknown
+#   "placeholder fallback intent"
+
+# define bot pass through
+#   "__GUARDRAILS_PASS_THROUGH__"
+
+# define flow pass through
+#   user ask unknown
+#   bot pass through
+# """

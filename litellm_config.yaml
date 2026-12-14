@@ -1,0 +1,33 @@
+model_list:
+  - model_name: rag-primary
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: os.environ/GROQ_API_KEY
+      timeout: 30
+
+  - model_name: rag-backup
+    litellm_params:
+      model: groq/openai/gpt-oss-20b
+      api_key: os.environ/GROQ_API_KEY
+      timeout: 30
+
+router_settings:
+  retry_policy:
+    RateLimitErrorRetries: 2
+    ServiceUnavailableErrorRetries: 2
+    TimeoutErrorRetries: 1
+    DefaultRetries: 0
+  fallbacks:
+    - rag-primary: ["rag-backup"]
+  allowed_fails: 3        # failures before a deployment is cooled down
+  cooldown_time: 30       # seconds
+
+litellm_settings:
+  drop_params: true       # ignore params Groq doesn't support instead of erroring
+  cache: true
+  cache_params:
+    type: local
+    ttl: 600              # seconds; stale cached answers expire after 10 minutes
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

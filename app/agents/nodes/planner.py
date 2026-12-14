@@ -1,62 +1,61 @@
-
-
 import logfire
-import json
+
 from app.agents.state import AgentState
-from app.config import settings
-from langchain_groq import ChatGroq
+from app.gateways.client import get_langchain_llm
 
 
-llm= ChatGroq(api_key= settings.GROQ_API_KEY, model= settings.GROQ_MODEL, temperature=0.1)
-
+planner_llm = get_langchain_llm("planner")
 
 
 def planner_node(state: AgentState):
-    """
-    The Planner determines if a search is needed based on the ENTIRE conversation
-    """
+    """Decide whether to use conversation history or search documentation."""
 
-    history= ""
+    messages = state.get("messages", [])
+    history = ""
 
-    for msg in state["messages"][:-1]:
-        role= "User" if msg["role"]== "user" else "Assistant"
-        history+= f"{role}: {msg['content']}\n"
+    for msg in messages[:-1]:
+        role = "User" if msg["role"] == "user" else "Assistant"
+        history += f"{role}: {msg['content']}\n"
 
+    user_message = messages[-1]["content"] if messages else ""
 
-    user_message= state["messages"][-1]['content'] if state["messages"] else ""
-
-    
     prompt = f"""
-    You are an intelligent Assistant Planner.
-    Analyze the conversation history and the latest user message.
+You are an assistant planner. Analyze the conversation history and latest message.
 
-    CONVERSATION HISTORY:
-    {history}
+CONVERSATION HISTORY:
+{history}
 
-    LATEST MESSAGE:
-    "{user_message}"
+LATEST MESSAGE:
+"{user_message}"
 
-    Task:
-    1. If the latest message is a greeting (hi, hello) or a question that can be answered using ONLY the conversation history above (e.g., "what is my name"), respond with 'CONVERSATIONAL'.
-    2. If it is a technical question about Kubernetes, Intel, or Networking that requires fresh documentation, output a refined search query.
+If the latest message is a greeting or can be answered using conversation history
+alone, output exactly: CONVERSATIONAL
 
-    Output ONLY 'CONVERSATIONAL' or the search query.
-    """
-    
-    
-    with logfire.span("🧠 Planner Decision"):
-        decision = llm.invoke(prompt).content.strip()
-       
-    
-        
-    
+If it asks for technical information that needs the knowledge base, output a
+concise search query.
 
-    if decision== "CONVERSATIONAL":
+Output only CONVERSATIONAL or the search query.
+"""
+
+    with logfire.span("Planner Decision"):
+        decision = planner_llm.invoke(prompt).content.strip()
+        logfire.info(
+            "Planner decision",
+            decision=decision,
+            user_message=user_message,
+        )
+
+    if decision.upper().rstrip(".") == "CONVERSATIONAL":
         return {
-            "current_query":"CONVERSATIONAL",
+            "current_query": "CONVERSATIONAL",
             "status": "Handling conversationally (using memory)",
-            "plan":["Intent: Conversational/Memory", "Retrieval: Skipped" ]
+            "plan": ["Intent: Conversational/Memory", "Retrieval: Skipped"],
         }
+
+    # Do not send an empty search query to Qdrant.
+    if not decision:
+        logfire.warning("Planner returned an empty decision; using the user message.")
+        decision = user_message
 
     return {
         "current_query": decision,

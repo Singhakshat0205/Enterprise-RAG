@@ -71,3 +71,12 @@ sentence-transformers       # Local fallback embeddings (mxbai-embed-large-v1)
 nemoguardrails
 langchain-nvidia-ai-endpoints
 langchain-google-vertexai
+
+
+
+# # --- EVALUATION (EVALS) ---
+# ragas                       # RAG-specific evaluation metrics (Faithfulness, Relevancy, Recall)
+# deepeval                    # Pytest-compatible test runner wrapping RAGAS & safety metrics
+# langfuse                    # Live production monitoring, tracing & user feedback collection
+# pandas                      
+# openai
