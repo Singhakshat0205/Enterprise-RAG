@@ -6,7 +6,7 @@ import logfire
 import os
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(override=True)
 logfire.configure(token=os.getenv("LOGFIRE_TOKEN"))
 
 # Now safe to import app modules - logfire is already active
